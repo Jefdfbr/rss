@@ -1,0 +1,47 @@
+services:
+  rss-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rss-api
+    restart: unless-stopped
+    environment:
+      - RUST_LOG=info
+    networks:
+      - rss-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: rss-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./ssl:/etc/nginx/ssl:ro
+      - ./nginx/html:/var/www/html
+      - certbot-etc:/etc/letsencrypt
+      - certbot-var:/var/lib/letsencrypt
+    depends_on:
+      - rss-api
+    networks:
+      - rss-network
+
+  certbot:
+    image: certbot/certbot
+    container_name: rss-certbot
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certbot-var:/var/lib/letsencrypt
+      - ./nginx/html:/var/www/html
+    command: certonly --webroot --webroot-path=/var/www/html --email contato@alje.app --agree-tos --no-eff-email -d desenvolvimento.alje.app
+
+networks:
+  rss-network:
+    driver: bridge
+
+volumes:
+  certbot-etc:
+  certbot-var:

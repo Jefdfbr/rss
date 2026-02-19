@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste CORS - Feed RSS CERT.br</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .test-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        #rss-feed {
+            margin-top: 20px;
+        }
+
+        article {
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        article:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        article h3 {
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        article a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        article a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .negrito {
+            color: #555;
+            line-height: 1.6;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .pub-date {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-box {
+            padding: 20px;
+            background: #fee;
+            border-left: 4px solid #e44;
+            border-radius: 8px;
+            color: #c33;
+            margin: 10px 0;
+        }
+
+        .info-box {
+            padding: 15px;
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .api-url {
+            word-break: break-all;
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 Teste CORS - Feed RSS CERT.br</h1>
+        <p class="subtitle">Testando acesso da API RSS via desenvolvimento.alje.app</p>
+
+        <div class="test-section">
+            <h2>📋 Informações da API</h2>
+            <div class="info-box">
+                <strong>Endpoint:</strong> <code>http://desenvolvimento.alje.app/api/rss</code><br>
+                <strong>Método:</strong> GET<br>
+                <strong>CORS:</strong> Habilitado para todas as origens<br>
+                <strong>Origem desta página:</strong> <code id="current-origin">...</code>
+            </div>
+            <div class="api-url" id="api-url">Carregando...</div>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Status do Teste</h2>
+            <div>
+                <strong>Health Check:</strong> <span class="status loading" id="health-status">Testando...</span>
+            </div>
+            <div style="margin-top: 10px;">
+                <strong>RSS Feed:</strong> <span class="status loading" id="rss-status">Testando...</span>
+            </div>
+            <div style="margin-top: 10px;">
+                <strong>Headers CORS:</strong> <span class="status loading" id="cors-status">Verificando...</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📰 Últimos itens do CERT.br</h2>
+            <div id="rss-feed">
+                <div class="spinner"></div>
+                <p style="text-align: center; color: #666; margin-top: 10px;">Carregando feed...</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            Powered by RSS API • Rust + Docker + Nginx • Dados do CERT.br
+        </div>
+    </div>
+
+    <script>
+        const apiUrl = 'http://desenvolvimento.alje.app/api/rss?url=https://cartilha.cert.br/rss/cartilha-rss.xml&count=3';
+        
+        // Exibir informações
+        document.getElementById('current-origin').textContent = window.location.origin;
+        document.getElementById('api-url').textContent = apiUrl;
+
+        // Função para atualizar status
+        function updateStatus(elementId, status, message) {
+            const el = document.getElementById(elementId);
+            el.className = 'status ' + status;
+            el.textContent = message;
+        }
+
+        // Teste 1: Health Check
+        fetch('http://desenvolvimento.alje.app/health')
+            .then(res => {
+                if (res.ok) {
+                    updateStatus('health-status', 'success', '✓ OK');
+                    // Verificar headers CORS
+                    const corsHeaders = {
+                        'Access-Control-Allow-Origin': res.headers.get('Access-Control-Allow-Origin'),
+                        'Access-Control-Allow-Methods': res.headers.get('Access-Control-Allow-Methods'),
+                    };
+                    if (corsHeaders['Access-Control-Allow-Origin']) {
+                        updateStatus('cors-status', 'success', '✓ Headers CORS presentes: ' + corsHeaders['Access-Control-Allow-Origin']);
+                    } else {
+                        updateStatus('cors-status', 'error', '✗ Headers CORS não encontrados');
+                    }
+                    return res.json();
+                }
+                throw new Error('Health check failed');
+            })
+            .then(data => console.log('Health check:', data))
+            .catch(error => {
+                console.error('Health check error:', error);
+                updateStatus('health-status', 'error', '✗ Erro: ' + error.message);
+                updateStatus('cors-status', 'error', '✗ Não foi possível verificar');
+            });
+
+        // Teste 2: RSS Feed
+        function displayRSS(data) {
+            const container = document.getElementById("rss-feed");
+            
+            if (data.status === "error") {
+                updateStatus('rss-status', 'error', '✗ Erro na API');
+                container.innerHTML = `<div class="error-box"><strong>Erro:</strong> ${data.message}</div>`;
+                return;
+            }
+            
+            updateStatus('rss-status', 'success', `✓ ${data.items.length} itens carregados`);
+            
+            container.innerHTML = data.items.map(item => `
+                <article>
+                    <h3>${item.title}</h3>
+                    <div class="negrito">${item.description}</div>
+                    ${item.pub_date ? `<div class="pub-date">📅 ${item.pub_date}</div>` : ''}
+                </article>
+            `).join('');
+
+            // Alterar links conforme solicitado
+            alterarLinks();
+        }
+
+        fetch(apiUrl)
+            .then(res => {
+                console.log('RSS Response headers:', {
+                    'Access-Control-Allow-Origin': res.headers.get('Access-Control-Allow-Origin'),
+                    'Content-Type': res.headers.get('Content-Type'),
+                    'Status': res.status
+                });
+                
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                return res.json();
+            })
+            .then(displayRSS)
+            .catch(error => {
+                console.error("Erro na requisição RSS:", error);
+                updateStatus('rss-status', 'error', '✗ Erro: ' + error.message);
+                document.getElementById("rss-feed").innerHTML = 
+                    `<div class="error-box">
+                        <strong>Não foi possível carregar o feed.</strong><br>
+                        Erro: ${error.message}<br><br>
+                        <strong>Possíveis causas:</strong><br>
+                        • Bloqueio de CORS<br>
+                        • API não está acessível<br>
+                        • Problema de rede<br><br>
+                        Verifique o console do navegador para mais detalhes.
+                    </div>`;
+            });
+
+        // Função para alterar links
+        function alterarLinks() {
+            const links = document.querySelectorAll('#rss-feed article a');
+            links.forEach(link => {
+                link.href = 'https://www.gov.br/governodigital/pt-br/privacidade-e-seguranca/centro-de-excelencia-em-privacidade-e-seguranca/cert.br';
+                link.target = '_blank';
+            });
+        }
+    </script>
+</body>
+</html>

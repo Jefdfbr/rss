@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feed RSS - CERT.br</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        #rss-feed {
+            margin-top: 20px;
+        }
+
+        article {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        article:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        article h2 {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        article a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        article a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .negrito {
+            color: #555;
+            line-height: 1.6;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            padding: 20px;
+            background: #fee;
+            border-left: 4px solid #e44;
+            border-radius: 8px;
+            color: #c33;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 Segurança Digital</h1>
+        <p class="subtitle">Últimas notícias do CERT.br</p>
+        
+        <div id="rss-feed">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Carregando feed...</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            Powered by RSS API • Dados do CERT.br
+        </div>
+    </div>
+
+    <script>
+        const apiUrl = 'https://desenvolvimento.alje.app/api/rss?url=https://cartilha.cert.br/rss/cartilha-rss.xml&count=3';
+
+        function displayRSS(data) {
+            const container = document.getElementById("rss-feed");
+            
+            if (data.status === "error") {
+                container.innerHTML = `<div class="error"><strong>Erro:</strong> ${data.message}</div>`;
+                return;
+            }
+            
+            const firstItem = data.items[0];
+            container.innerHTML = `
+                <article>
+                    <h2>${firstItem.title}</h2>
+                    <span class="negrito">${firstItem.description}</span>
+                </article>
+            `;
+        }
+
+        fetch(apiUrl)
+            .then(res => res.json())
+            .then(displayRSS)
+            .catch(error => {
+                console.error("Erro na requisição:", error);
+                document.getElementById("rss-feed").innerHTML = 
+                    '<div class="error">Não foi possível carregar o feed. Tente novamente mais tarde.</div>';
+            });
+
+        // Função para alterar o link
+        function alterarLink() {
+            const link = document.querySelector('#rss-feed article a');
+            if (link) {
+                link.href = 'https://www.gov.br/governodigital/pt-br/privacidade-e-seguranca/centro-de-excelencia-em-privacidade-e-seguranca/cert.br';
+            }
+        }
+
+        // Usar MutationObserver
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (document.querySelector('#rss-feed article a')) {
+                    alterarLink();
+                    observer.disconnect();
+                }
+            });
+        });
+
+        // Começa a observar o documento
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+
+        // Executa imediatamente caso o conteúdo já esteja carregado
+        alterarLink();
+    </script>
+</body>
+</html>
